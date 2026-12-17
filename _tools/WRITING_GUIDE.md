@@ -32,7 +32,7 @@
 2. 글 1개를 JSON 배열(요소 1개)로 저장: 키 `slug,title,description,keywords,date(YYYY.MM.DD),iso(YYYY-MM-DDT09:00:00+09:00),cat(wall-diy|floor-diy|window-diy),eyecatch,excerpt,body_html`. `excerpt`는 본문 앞 2~3문장(60~90자). JSON은 저장소 밖(임시 폴더)에 둔다.
 3. `python -I _tools/new_post.py . <json경로>` → 글 페이지·홈 목록·카테고리 목록·sitemap이 갱신된다.
 4. 점검: 새 `index.html`에 `winter-insulation-diy`·`冬こそ断熱` 잔재 0, `<h2 id="outline` 4개 이상, `G-PJ9J08YEQ3` 있음, 이미지 URL이 200.
-5. `seo_topics.tsv`의 그 줄을 `done`으로, `_tools/posts_log.tsv`에 한 줄 추가(날짜시각, slug, 키워드, 제목, 글자수, 결과).
+5. `seo_topics.tsv`의 그 줄을 `done`으로, `_tools/posts_log.tsv`에 한 줄 추가(날짜시각=실제 실행 시각 `date "+%Y-%m-%d %H:%M"`, slug, 키워드, 제목, 글자수, 결과).
 6. `git add -A && git commit`(메시지 `Post: <slug>` + Co-Authored-By 줄) → `git push origin main`.
 7. 1~3분 뒤 `https://blog.k-rara.com/<slug>/`이 200인지 확인. 실패하면 로그에 적는다.
 
