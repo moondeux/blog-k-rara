@@ -7,7 +7,9 @@ POSTS_JSON: [{slug,title,description,keywords,date(YYYY.MM.DD),iso,cat,eyecatch,
 - トップ(index.html)とカテゴリ1ページ目の先頭にカードを足す
 - sitemap.xml に URL を足す
 """
-import json, re, sys, urllib.parse
+import importlib.util, json, re, sys, urllib.parse
+_spec = importlib.util.spec_from_file_location("fsd", str(__import__("pathlib").Path(__file__).with_name("fix_structured_data.py")))
+fsd = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(fsd)
 from pathlib import Path
 
 site = Path(sys.argv[1])
@@ -78,6 +80,7 @@ def make_page(p):
                       f'<a href="https://www.k-rara.com/blog/category/{p["cat"]}/" itemprop="url"><span itemprop="title">{catname}</span>')
     # 最後に slug (共有ボタン URL なども含む)
     h = h.replace(TPL_SLUG, p["slug"])
+    h = fsd.set_article_ld(fsd.fix_page(h), p["iso"], p["eyecatch"])
     out = site / p["slug"] / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(h, encoding="utf-8")
