@@ -146,3 +146,8 @@ i = s.index("\t<url>")
 s = s[:i] + entries + s[i:]
 sm.write_text(s, encoding="utf-8")
 print("ok", [p["slug"] for p in posts])
+
+# サイドバー「最新の記事はコチラ」を全ページ更新
+_spec2 = importlib.util.spec_from_file_location("usb", str(Path(__file__).with_name("update_sidebar.py")))
+usb = importlib.util.module_from_spec(_spec2); _spec2.loader.exec_module(usb)
+print("sidebar", usb.update_all(site))
