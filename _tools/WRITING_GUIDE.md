@@ -18,6 +18,7 @@
 - tsv의 pids마다 `curl -s -L https://www.k-rara.com/?pid=<pid> | iconv -f EUC-JP -t UTF-8`로 상품 페이지를 연다.
   - `<title>`이 상품명이 아니라 상점 톱 제목(「ケイララ｜壁紙シール…」)이면 판매 종료 → 그 상품은 쓰지 않는다.
   - 사진: 페이지의 `og:image` URL에서 `?cmsp_timestamp=…`를 뗀 것(`https://img20.shop-pro.jp/PA01196/230/product/<pid>.jpg`).
+  - **썸네일(eyecatch) 중복 금지**: 최근 2026년 글들의 eyecatch와 같은 사진은 쓰지 않는다. 확인: `grep -ho 'og:image" content="[^"]*' */index.html | sort | uniq -c`. 대표 사진이 이미 쓰였으면 상품 페이지에 있는 다른 사진(`<pid>_o1.jpg`, `_o2.jpg` …, 200 응답 확인) 중 글 주제에 맞는 것을 eyecatch로 쓴다. 본문 상품 사진은 대표 사진 그대로 둬도 된다.
   - **상품 설명은 상품 페이지에 실제로 적힌 내용만** 쓴다(사이즈·종류 수·특징). 페이지에 없는 효과·수치·인증은 쓰지 않는다.
 - 쓸 수 있는 상품이 하나도 없으면 그 주제는 `status=skip`으로 바꾸고 다음 주제로 넘어간다.
 
