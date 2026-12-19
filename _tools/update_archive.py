@@ -96,7 +96,20 @@ def build_calendar(y, m, posts, old_prev):
             f'\t\t<span class="wp-calendar-nav-next">{next_html}</span>\n\t</nav>')
 
 
-def build_page(tpl, url, label_h1, label_title, cards_html, cal_html):
+def breadcrumb(crumbs):
+    """crumbs: [(label, url)...] 最後は現在ページ(url=None)。"""
+    items = ['<li class="breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">'
+             f'<a href="{BASE}" itemprop="item"><span class="icon-home" itemprop="name">HOME</span></a>'
+             '<meta itemprop="position" content="1"></li>']
+    for i, (label, url) in enumerate(crumbs[:-1], start=2):
+        items.append('<li class="breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">'
+                     f'<a href="{url}" itemprop="item"><span itemprop="name">{label}</span></a>'
+                     f'<meta itemprop="position" content="{i}"></li>')
+    items.append(f'<li class="breadcrumb__item">{crumbs[-1][0]}</li>')
+    return '<ul class="breadcrumb__list" itemscope itemtype="https://schema.org/BreadcrumbList">' + "".join(items) + "</ul>"
+
+
+def build_page(tpl, url, label_h1, label_title, cards_html, cal_html, crumbs):
     h = tpl
     h = re.sub(r"<title>[^<]*</title>", f"<title>{label_title} | 簡単DIYリフォームのケイララ</title>", h, 1)
     h = re.sub(r'<meta property="og:title" content="[^"]*" />',
@@ -112,6 +125,7 @@ def build_page(tpl, url, label_h1, label_title, cards_html, cal_html):
     h = h[:i] + "\n" + cards_html + "\n\t\t</div>\n\t  \n\t  " + h[j:]
     h = re.sub(r'<div class="pager">.*?</div>', "", h, 1, flags=re.S)
     h = CAL_RE.sub(lambda _: cal_html, h, 1)
+    h = re.sub(r'<ul class="breadcrumb__list".*?</ul>', lambda _: breadcrumb(crumbs), h, 1, flags=re.S)
     return h
 
 
@@ -136,7 +150,8 @@ def update_all(site):
         sel = [p for p in posts if (p["y"], p["m"]) == (y, m)]
         out = site / str(y) / f"{m:02d}" / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(build_page(tpl, month_url(y, m), f"{y}年{m}月", f"{m}月, {y}", cards_for(sel), cal),
+        out.write_text(build_page(tpl, month_url(y, m), f"{y}年{m}月", f"{m}月, {y}", cards_for(sel), cal,
+                                  [(f"{y}年", f"{BASE}{y}/"), (f"{m}月", None)]),
                        encoding="utf-8")
         written += 1
         for d in sorted({p["d"] for p in sel}):
@@ -144,14 +159,16 @@ def update_all(site):
             out = site / str(y) / f"{m:02d}" / f"{d:02d}" / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(build_page(tpl, f"{BASE}{y}/{m:02d}/{d:02d}/", f"{y}年{m}月{d}日",
-                                      f"{m}月 {d}, {y}", cards_for(dsel), cal), encoding="utf-8")
+                                      f"{m}月 {d}, {y}", cards_for(dsel), cal,
+                                      [(f"{y}年", f"{BASE}{y}/"), (f"{m}月", month_url(y, m)), (f"{d}日", None)]), encoding="utf-8")
             written += 1
     # 年別
     latest_cal = build_calendar(months[0][0], months[0][1], posts, old_prev)
     for y in sorted({p["y"] for p in posts}):
         sel = [p for p in posts if p["y"] == y]
         out = site / str(y) / "index.html"
-        out.write_text(build_page(tpl, f"{BASE}{y}/", f"{y}年", str(y), cards_for(sel), latest_cal),
+        out.write_text(build_page(tpl, f"{BASE}{y}/", f"{y}年", str(y), cards_for(sel), latest_cal,
+                                  [(f"{y}年", None)]),
                        encoding="utf-8")
         written += 1
 
