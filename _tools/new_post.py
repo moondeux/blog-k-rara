@@ -147,6 +147,11 @@ s = s[:i] + entries + s[i:]
 sm.write_text(s, encoding="utf-8")
 print("ok", [p["slug"] for p in posts])
 
+# 月別・日別・年別アーカイブとサイドバーのアーカイブ・カレンダーを更新
+_spec3 = importlib.util.spec_from_file_location("uar", str(Path(__file__).with_name("update_archive.py")))
+uar = importlib.util.module_from_spec(_spec3); _spec3.loader.exec_module(uar)
+print("archive", uar.update_all(site))
+
 # サイドバー「最新の記事はコチラ」を全ページ更新
 _spec2 = importlib.util.spec_from_file_location("usb", str(Path(__file__).with_name("update_sidebar.py")))
 usb = importlib.util.module_from_spec(_spec2); _spec2.loader.exec_module(usb)
